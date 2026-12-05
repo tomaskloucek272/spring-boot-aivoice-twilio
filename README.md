@@ -3,6 +3,28 @@
 First the architecture of what we're going to build:
 <img width="800" height="538" alt="image" src="https://github.com/user-attachments/assets/4d2c1568-6978-4095-ae71-f6dfd13b33fa" />
 
+## Purchasing a Twilio Phone Number
+
+Before creating your ElevenLabs AI Voice Agent, you need a Twilio account and a phone number that will be used for outbound calls.
+
+* **Create a Twilio account** Go to [twilio.com](https://www.twilio.com/try-twilio) and sign up.
+
+* **Upgrade your account** Upgrade to a Pay-as-you-go account and add funds. A free trial is useful for exploring Twilio, but production phone number provisioning and outbound calling have additional restrictions.
+
+* **Buy a phone number** Open [Twilio Console – Phone Numbers](https://console.twilio.com/us1/develop/phone-numbers/manage/incoming) and navigate to Communications → Numbers & senders → Set up a new phone number.
+
+* **Choose your number** Select the country and make sure the number supports **Voice** capability. SMS capability is not required for this integration.
+
+* **Purchase the number** Select an available number and complete the purchase. Depending on the country, Twilio may require additional regulatory information or identity verification.
+
+* **Keep your Twilio credentials** You will need the following information later when connecting Twilio to ElevenLabs:
+  * Account SID
+  * Auth Token
+  * Purchased phone number (in E.164 format, e.g. `+420XXXXXXXXX`)
+
+We will import this phone number into ElevenLabs in the next section.
+
+
 ## Creating AI Voice agent in ElevenLabs
 
 * Create account
