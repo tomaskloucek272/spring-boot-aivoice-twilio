@@ -22,7 +22,9 @@ Before creating your ElevenLabs AI Voice Agent, you need a Twilio account and a 
   * Auth Token
   * Purchased phone number (in E.164 format, e.g. `+420XXXXXXXXX`)
 
-We will import this phone number into ElevenLabs in the next section.
+* **Tip for fast setup (US number & Geo Permissions)** Buying a US number (`+1...`) is the fastest way to get started because it does not require lengthy local regulatory verification. If you use a US number to call international numbers (such as `+420...`), make sure to enable the destination countries in **Twilio Console → Voice → Settings → Geo Permissions**.
+
+* **Note on Twilio webhooks** You do **not** need to configure any Voice URL or TwiML webhooks in Twilio manually — ElevenLabs will set them up automatically once you import the number.
 
 
 ## Creating AI Voice agent in ElevenLabs
