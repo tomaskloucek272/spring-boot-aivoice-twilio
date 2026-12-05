@@ -25,7 +25,8 @@ format is: {{ param_name }}
 
 <img width="1490" height="610" alt="image" src="https://github.com/user-attachments/assets/90ff3fa2-fecc-4a49-9792-a643202748f8" />
 
-in our case we're going to be asking the called person to pay at least 20% of total_outstanding debt.
+as you can see we're going to be asking the called person to pay at least 20% of total_outstanding debt. To invoke such configured AI Voice agent 
+in order to make him call someone use:
 
 ```bash
 curl -X POST "https://api.elevenlabs.io/v1/convai/twilio/outbound-call" \
