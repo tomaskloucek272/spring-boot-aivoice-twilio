@@ -16,7 +16,7 @@ Click Create agent → Choose a template or Blank → I have choosen blank.
 
 Set First Message
 The opening line the agent says. In our case let's go with
-<img width="800" height="538" alt="image" src="https://github.com/user-attachments/assets/ce44db11-a392-456c-a7d0-796baab4e3cf" />
+<img width="800" height="238" alt="image" src="https://github.com/user-attachments/assets/ce44db11-a392-456c-a7d0-796baab4e3cf" />
 
 Write System Prompt
 Define role, tone, goals, rules, and when to escalate.
