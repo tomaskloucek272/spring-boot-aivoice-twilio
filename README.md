@@ -1,7 +1,7 @@
 
 # Spring Boot Integration with ElevenLabs Backed by Twilio
 
-This guide demonstrates how to initiate outbound AI-powered phone calls from a Spring Boot application using ElevenLabs Conversational AI and Twilio.
+This guide demonstrates how to initiate outbound AI-powered phone calls and process call results from a Spring Boot application using ElevenLabs Conversational AI and Twilio.
 
 ## Architecture
 
@@ -11,7 +11,7 @@ Here is the architecture of what we're going to build:
 
 The responsibilities are split between three components:
 
-- **Spring Boot** – initiates outbound calls, provides customer-specific data and handles the application integration.
+- **Spring Boot** – initiates outbound calls, processes the call results, provides customer-specific data and handles the application integration.
 - **ElevenLabs** – manages the AI voice agent, speech recognition (STT), language model (LLM), text-to-speech (TTS) and conversation.
 - **Twilio** – provides telephony infrastructure and connects the call to the recipient.
 
