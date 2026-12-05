@@ -50,3 +50,12 @@ curl -X POST "https://api.elevenlabs.io/v1/convai/twilio/outbound-call" \
   }'
 ```
 
+### Where to find the required IDs
+
+| Value | Where to find it |
+|-------|------------------|
+| **API Key** (`xi-api-key`) | Dashboard → **Developers** → **API Keys** → Create new key<br>Direct link: [elevenlabs.io/app/settings/api-keys](https://elevenlabs.io/app/settings/api-keys) |
+| **Agent ID** | Agents list → open your agent → the ID is in the URL or under the agent name<br>Example URL: `https://elevenlabs.io/app/agents/agent_xxxxxxxxxxxxxxxx`<br>Or via API: `GET /v1/convai/agents` |
+| **Agent Phone Number ID** | Dashboard → **Agents** → **Phone Numbers** (or Telephony)<br>After importing a Twilio number you’ll see `phone_number_id` (starts with `phnum_...`)<br>Or via API: `GET /v1/convai/phone-numbers` |
+
+
