@@ -55,7 +55,14 @@ curl -X POST "https://api.elevenlabs.io/v1/convai/twilio/outbound-call" \
 | Value | Where to find it |
 |-------|------------------|
 | **API Key** (`xi-api-key`) | Dashboard → **Developers** → **API Keys** → Create new key<br>Direct link: [elevenlabs.io/app/settings/api-keys](https://elevenlabs.io/app/settings/api-keys) |
-| **Agent ID** | Agents list → open your agent → the ID is in the URL or under the agent name<br>Example URL: `https://elevenlabs.io/app/agents/agent_xxxxxxxxxxxxxxxx`<br>Or via API: `GET /v1/convai/agents` |
-| **Agent Phone Number ID** | Dashboard → **Agents** → **Phone Numbers** (or Telephony)<br>After importing a Twilio number you’ll see `phone_number_id` (starts with `phnum_...`)<br>Or via API: `GET /v1/convai/phone-numbers` |
+| **Agent ID** | Agents list → open your agent → the ID is in the URL<br>Or via API: [GET /v1/convai/agents](https://elevenlabs.io/docs/api-reference/agents/list) |
+| **Agent Phone Number ID** | Dashboard → **Agents** → **Phone Numbers**<br>After importing a Twilio number you’ll see `phone_number_id` (starts with `phnum_...`)<br>Or via API: [GET /v1/convai/phone-numbers](https://elevenlabs.io/docs/eleven-agents/api-reference/phone-numbers/list) |
+
+**Quick tips:**
+- Copy the API key right after creating it — you can see the full key only once.
+- Agent ID is also visible when you open the agent and look at the browser URL.
+- Phone Number ID appears after you successfully import a Twilio number into ElevenLabs.
+
+
 
 
