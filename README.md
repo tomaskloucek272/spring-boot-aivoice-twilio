@@ -5,26 +5,26 @@ First the architecture of what we're going to build:
 
 ## Creating AI Voice agent in ElevenLabs
 
-Create account
+* Create account
 Go to elevenlabs.io → Sign up → Choose Free plan or a paid plan for more minutes. I highly recommend "Creator" paying plan.
 
-Open Agents
+* Open Agents
 Go to dashboard → Agents (or elevenlabs.io/app/agents).
 
-Create agent
+* Create agent
 Click Create agent → Choose a template or Blank → I have choosen blank.
 
-Set First Message
+* Set First Message
 The opening line the agent says. In our case let's go with
 <img width="800" height="238" alt="image" src="https://github.com/user-attachments/assets/ce44db11-a392-456c-a7d0-796baab4e3cf" />
 
-Write System Prompt
+* Write System Prompt
 Define role, tone, goals, rules, and when to escalate.
 
-Add Knowledge Base
+* Add Knowledge Base
 Upload files, paste text, or add website URLs.
 
-Choose Voice
+* Choose Voice
 Pick a voice from the library (or clone your own).
 Add Tools (optional)
 End call, transfer to human, language detection, custom webhooks/integrations.
