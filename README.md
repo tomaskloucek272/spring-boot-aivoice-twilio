@@ -20,21 +20,33 @@ The opening line the agent says. In our case let's go with
 <img width="800" height="218" alt="image" src="https://github.com/user-attachments/assets/ce44db11-a392-456c-a7d0-796baab4e3cf" />
 
 * Write System Prompt
-Define role, tone, goals, rules, and when to escalate.
+Define role, tone, goals, rules, and when to escalate. You can pass parameters when invoking AI agent via REST API.
+format is: {{ param_name }}
 
 <img width="1490" height="610" alt="image" src="https://github.com/user-attachments/assets/90ff3fa2-fecc-4a49-9792-a643202748f8" />
 
+in our case we're going to be asking the called person to pay at least 20% of total_outstanding debt.
 
-* Add Knowledge Base
-Upload files, paste text, or add website URLs.
+curl -X POST "https://api.elevenlabs.io/v1/convai/twilio/outbound-call" \
+  -H "xi-api-key: <YOUR_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "<YOUR_AGENT_ID>",
+    "agent_phone_number_id": "<YOUR_PHONE_NUMBER_ID>",
+    "to_number": "+420XXXXXXXXX",
+    "conversation_initiation_client_data": {
+      "dynamic_variables": {
+        "full_name": "John Doe",
+        "city": "Prague",
+        "total_outstanding": "1250 EUR"
+      },
+      "conversation_config_override": {
+        "agent": {
+          "language": "en"
+        }
+      }
+    }
+  }'
 
-* Choose Voice
-Pick a voice from the library (or clone your own).
-Add Tools (optional)
-End call, transfer to human, language detection, custom webhooks/integrations.
-Test
-Use the built-in Test button and improve the prompt.
-Deploy
-Website widget, phone number (via Twilio), or API/SDK.
 
 
