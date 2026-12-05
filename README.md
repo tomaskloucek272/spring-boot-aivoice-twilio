@@ -27,26 +27,26 @@ format is: {{ param_name }}
 
 in our case we're going to be asking the called person to pay at least 20% of total_outstanding debt.
 
-curl -X POST "https://api.elevenlabs.io/v1/convai/twilio/outbound-call" \
-  -H "xi-api-key: <YOUR_API_KEY>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "agent_id": "<YOUR_AGENT_ID>",
-    "agent_phone_number_id": "<YOUR_PHONE_NUMBER_ID>",
-    "to_number": "+420XXXXXXXXX",
-    "conversation_initiation_client_data": {
-      "dynamic_variables": {
-        "full_name": "John Doe",
-        "city": "Prague",
-        "total_outstanding": "1250 EUR"
-      },
-      "conversation_config_override": {
-        "agent": {
-          "language": "en"
+  curl -X POST "https://api.elevenlabs.io/v1/convai/twilio/outbound-call" \
+    -H "xi-api-key: <YOUR_API_KEY>" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "agent_id": "<YOUR_AGENT_ID>",
+      "agent_phone_number_id": "<YOUR_PHONE_NUMBER_ID>",
+      "to_number": "+420XXXXXXXXX",
+      "conversation_initiation_client_data": {
+        "dynamic_variables": {
+          "full_name": "John Doe",
+          "city": "Prague",
+          "total_outstanding": "1250 EUR"
+        },
+        "conversation_config_override": {
+          "agent": {
+            "language": "en"
+          }
         }
       }
-    }
-  }'
+    }'
 
 
 
