@@ -30,22 +30,18 @@ Before creating your ElevenLabs AI Voice Agent, you need a Twilio account and a 
 ## Creating AI Voice agent in ElevenLabs
 
 * Create account
-Go to elevenlabs.io → Sign up → Choose Free plan or a paid plan for more minutes. I highly recommend "Creator" paying plan.
-When having Free plan, AI Voice agent having Twilio under the hood always stops the call when picking it up.
+  Go to elevenlabs.io → Sign up → Choose Free plan or a paid plan for more minutes. I highly recommend "Creator" paying plan.
+  When having Free plan, AI Voice agent having Twilio under the hood always stops the call when picking it up.
 
-* Connecting Twilio Phone Number to ElevenLabs
-
-Once your ElevenLabs account is ready, import your Twilio number:
-
-```
-* **Open Phone Numbers** Go to [ElevenLabs Dashboard → Agents → Phone Numbers](https://elevenlabs.io/app/phone-numbers) and click **Import a phone number from Twilio**.
-* **Enter Twilio credentials** Provide:
-  * **Label** — any friendly name (e.g. `Twilio Outbound`)
-  * **Phone Number** — your purchased Twilio number in E.164 format (e.g. `+1XXXXXXXXXX` or `+420XXXXXXXXX`)
-  * **Twilio Account SID** — from your Twilio Console
-  * **Twilio Auth Token** — from your Twilio Console
-* **Copy Phone Number ID** Save the generated `phone_number_id` (starts with `phnum_...`) — you will need it for the outbound call API request.
-```
+* **Connecting Twilio Phone Number to ElevenLabs**
+  Once your ElevenLabs account is ready, import your purchased Twilio phone number:
+  * **Open Phone Numbers:** Go to [ElevenLabs Dashboard – Phone Numbers](https://elevenlabs.io/app/agents/phone-numbers) and click **Import a phone number from Twilio**.
+  * **Enter Twilio credentials:** Fill in the required fields:
+    * **Label:** Any friendly name (e.g., `Twilio Outbound`)
+    * **Phone Number:** Your Twilio number in E.164 format (e.g., `+1XXXXXXXXXX` or `+420XXXXXXXXX`)
+    * **Twilio Account SID:** Copied from your Twilio Console
+    * **Twilio Auth Token:** Copied from your Twilio Console
+  * **Copy Phone Number ID:** After importing, copy the generated `phone_number_id` (starts with `phnum_...`) — you will need it when triggering outbound calls via the API.
 
 * Open Agents
 Go to dashboard → Agents (or [elevenlabs.io/app/agents](https://elevenlabs.io/app/agents)).
