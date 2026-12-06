@@ -436,3 +436,29 @@ See [ElevenLabs – Post-call Webhooks](https://elevenlabs.io/docs/eleven-agents
 
 ---
 
+## Spring integration to ElevenLabs - last piece of puzzle
+
+This repo contains OutboundCallController which triggers call to ElevenLabs AI Agent invoking requested phone number.
+Before running it compile and run:
+
+```
+mvn clean install
+java -jar target/demo-0.0.1-SNAPSHOT.jar
+```
+
+Now initiate the call:
+```
+curl -X POST http://localhost:8080/calls \
+>     -H "Content-Type: application/json" \
+>     -d '{
+>       "toNumber": "+420731165527",
+>       "language": "en",
+>       "dynamicVariables": {
+>         "full_name": "John Doe",
+>         "city": "Prague",
+>         "total_outstanding": "1250 EUR"
+>       }
+>     }'
+{"success":true,"message":"Success","conversation_id":"conv_9601m96nxmfce37a8tdgpjzhfksa","callSid":"CAf21b4477ad5638ef8601fd2885b25f55"}
+```
+
