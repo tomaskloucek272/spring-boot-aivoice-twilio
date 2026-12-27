@@ -468,6 +468,11 @@ The results then appear:
    - in the conversation history in ElevenLabs
    - in the post-call webhook payload under `analysis.data_collection_results`, which is what your Spring Boot application receives
 
+In this demo let's add following two data collections for promise_to_pay date and amount:
+
+<img width="496" height="367" alt="image" src="https://github.com/user-attachments/assets/67e2130e-0278-48ac-9636-e74bf238a8b8" />
+
+<img width="489" height="305" alt="image" src="https://github.com/user-attachments/assets/ce0fa04f-5cfe-4978-b253-62134dac41f7" />
 
 ---
 
