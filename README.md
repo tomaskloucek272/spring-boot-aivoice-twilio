@@ -552,9 +552,11 @@ curl -X POST http://localhost:8080/calls \
 {"success":true,"message":"Success","conversation_id":"conv_2301maw9fxrqfx3a1byhg2828vfv","callSid":"CAe478d8f5c8e2d3bc7e74072b38a2b4c6"}% 
 ```
 
-Answer the call and talk to the agent. After the call ends, ElevenLabs sends a `post_call_transcription` event to your `/webhook` endpoint. If
-you configured everything correctly you should see for example:
-(notice the **promise_to_pay** and **promise_to_pay_date** variables, during the call with AI Agent I committed to pay 250 euro within one week => eleven labs correctly sent it in the json transcript)
+Answer the call and talk to the agent. After the call ends, ElevenLabs sends a `post_call_transcription` event to your `/webhook` endpoint.
+
+If you configured everything correctly, you should see something like this in the application log:
+
+> **Note:** Pay attention to the `promise_to_pay` and `promise_to_pay_date` variables. During the call I promised the AI agent that I would pay 250 EUR within one week, and ElevenLabs correctly captured this in the data collection results of the JSON payload.
 
 ```
 Event type: post_call_transcription
