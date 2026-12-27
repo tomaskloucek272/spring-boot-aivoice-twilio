@@ -2,6 +2,8 @@
 
 This guide demonstrates how to initiate outbound AI-powered phone calls and process call results from a Spring Boot application using ElevenLabs Conversational AI and Twilio.
 
+Imagine an AI agent that phones a customer about an overdue invoice, negotiates a payment, and your application instantly knows what was agreed, for example "250 EUR by January 3rd". This guide shows how to build exactly that with Spring Boot, ElevenLabs and Twilio. You will place an outbound call from your own code and receive the structured result of the conversation back as a webhook.
+
 > **Note:** This guide was tested in December 2026 with Spring Boot 4.2.0. The Twilio and ElevenLabs web interfaces change from time to time, so menu names, buttons and URLs may differ slightly from what is described here.
 
 ## Architecture
@@ -27,6 +29,7 @@ Spring Boot does not handle audio streaming or the actual voice conversation. El
 3. [Triggering an Outbound Call Using the ElevenLabs REST API](#3-triggering-an-outbound-call-using-the-elevenlabs-rest-api)
 4. [Handling the API Response](#4-handling-the-api-response)
 5. [Spring Integration – Initiating the Call](#5-spring-integration--initiating-the-call)
+   - [5.1 How the call is made in code](#51-how-the-call-is-made-in-code)
 6. [Configuring Post-call Results in ElevenLabs](#6-configuring-post-call-results-in-elevenlabs)
    - [6.1 Configuring the post-call webhook in ElevenLabs](#61-configuring-the-post-call-webhook-in-elevenlabs)
    - [6.2 Configuring Data Collection in ElevenLabs](#62-configuring-data-collection-in-elevenlabs)
@@ -34,6 +37,8 @@ Spring Boot does not handle audio streaming or the actual voice conversation. El
    - [7.1 Configure and run the application](#71-configure-and-run-the-application)
    - [7.2 Set up ngrok](#72-set-up-ngrok)
    - [7.3 Start the call and receive the result callback](#73-start-the-call-and-receive-the-result-callback)
+   - [7.4 How the webhook is received and verified](#74-how-the-webhook-is-received-and-verified)
+8. [Summary](#8-summary)
 
 ---
 
@@ -410,9 +415,18 @@ In the previous sections we triggered an outbound call manually by calling the E
 
 This repository contains `OutboundCallController`, which exposes a `POST /calls` endpoint. When it is invoked, the application calls the ElevenLabs outbound call API (the same request you tried earlier) and makes the AI agent call the requested phone number.
 
-To run it:
+**Prerequisites:** JDK 21 or newer and Maven (the repository also contains the Maven wrapper, so you can use `./mvnw` instead of `mvn`).
 
-1) Set `application.yaml` so the application uses your API key, your agent and your purchased phone number (the same identifiers you used in the REST API request):
+To run it, first clone the repository:
+
+```bash
+git clone https://github.com/tomaskloucek272/spring-boot-aivoice-twilio.git
+cd spring-boot-aivoice-twilio
+```
+
+Then:
+
+1) Set `src/main/resources/application.yaml` so the application uses your API key, your agent and your purchased phone number (the same identifiers you used in the REST API request):
 
 ```yaml
 elevenlabs:
@@ -445,11 +459,50 @@ curl -X POST http://localhost:8080/calls \
          "total_outstanding": "1250 EUR"
        }
      }'
+```
 
+The response looks like this:
+
+```json
 {"success":true,"message":"Success","conversation_id":"conv_9601m96nxmfce37a8tdgpjzhfksa","callSid":"CAf21b4477ad5638ef8601fd2885b25f55"}
 ```
 
 If everything was configured correctly in the previous steps, the phone will ring and the AI agent will start the conversation.
+
+### 5.1 How the call is made in code
+
+The integration consists of a few small classes in the `com.example.demo.call` package:
+
+- **`ElevenLabsProperties`** – reads the `elevenlabs.*` values from `application.yaml` in a type-safe way (it is registered through `@ConfigurationPropertiesScan`).
+- **`OutboundCallController`** – exposes `POST /calls`, validates the incoming request and returns the ElevenLabs response. If ElevenLabs returns an error, it is passed on as HTTP 502 together with the original message.
+- **`OutboundCallRequest`** – the request body of `/calls`. The phone number must be in E.164 format (`toNumber`); `language` and `dynamicVariables` are optional.
+- **`OutboundCallService`** – builds the same JSON body as the `curl` request from section 3 and sends it to ElevenLabs using Spring's `RestClient`.
+
+The core of the service looks like this:
+
+```java
+Map<String, Object> body = new LinkedHashMap<>();
+body.put("agent_id", props.agentId());
+body.put("agent_phone_number_id", props.agentPhoneNumberId());
+body.put("to_number", request.toNumber());
+body.put("conversation_initiation_client_data", clientData); // dynamic_variables + language override
+
+return restClient.post()
+        .uri("/v1/convai/twilio/outbound-call")
+        .body(body)
+        .retrieve()
+        .body(new ParameterizedTypeReference<>() {});
+```
+
+The `xi-api-key` header is set once when the `RestClient` is created, so the API key never appears in the request body. The mapping to the REST API request from section 3 is straightforward:
+
+| `POST /calls` field | ElevenLabs request field |
+|---|---|
+| `toNumber` | `to_number` |
+| `dynamicVariables` | `conversation_initiation_client_data.dynamic_variables` |
+| `language` | `conversation_initiation_client_data.conversation_config_override.agent.language` |
+
+`agent_id` and `agent_phone_number_id` always come from the configuration.
 
 ---
 
@@ -466,13 +519,12 @@ To receive call results (the post-call webhook), configure things in this order:
    - Enter the **Callback URL** (the public HTTPS URL of your Spring Boot endpoint, e.g. an ngrok URL during development). If you don't have a public URL yet, enter a temporary one – you will replace it in section 7.2 once ngrok is running
    - Choose the **authentication** method (usually HMAC) and keep the generated secret for signature verification in your application
    - Finally, ElevenLabs lets you send a test event to your callback URL
-   
+
    <img width="572" height="676" alt="ElevenLabs webhook configuration" src="https://github.com/user-attachments/assets/34459a13-0660-4316-bca7-a8b9a361d51b" />
 
 2) Assign the webhook to the agent. You can do it in one of two ways:
    - **For all agents at once:** open https://elevenlabs.io/app/agents/settings and select the webhook in the **Post-Call Webhook** section
    - **For a single agent:** open the agent → **Settings** → **Post-call webhooks** and select the webhook from the dropdown
-
 
 ### 6.2 Configuring Data Collection in ElevenLabs
 
@@ -491,7 +543,14 @@ The results then appear:
 - in the conversation history in ElevenLabs
 - in the post-call webhook payload under `analysis.data_collection_results`, which is what your Spring Boot application receives
 
-In this demo, add two data collections: `promise_to_pay` (the amount) and `promise_to_pay_date`.
+In this demo, add these two data collections:
+
+| Name | Data type | Description |
+|---|---|---|
+| `promise_to_pay` | `integer` | The amount the customer commits to pay. If the customer refuses to pay, set `null`. |
+| `promise_to_pay_date` | `string` | The date by which the customer commits to pay. If the customer refuses to pay, set `null`. |
+
+The descriptions are instructions for the LLM, so word them precisely. The screenshots below show the configuration.
 
 The example output in section 7.3 contains a few more items (e.g. `customer_full_name`, `identity_verification_successful`). They were configured the same way and are optional – add them only if you want to extract that information as well.
 
@@ -522,15 +581,17 @@ elevenlabs:
 Then rebuild and restart the app using the same commands as in section 5 (`mvn clean install` and `java -jar target/demo-0.0.1-SNAPSHOT.jar`).
 
 The app listens on port `8080` and exposes:
-   - `POST /calls` – initiates an outbound call
-   - `POST /webhook` – receives post-call results from ElevenLabs (the signature is verified using the secret above)
+
+- `POST /calls` – initiates an outbound call
+- `POST /webhook` – receives post-call results from ElevenLabs (the signature is verified using the secret above)
 
 ### 7.2 Set up ngrok
 
 **Why use ngrok?**
-   - It creates a secure public HTTPS tunnel to your local machine, so no server deployment, port forwarding or firewall changes are needed
-   - ElevenLabs requires a publicly reachable HTTPS Callback URL, and ngrok provides one in seconds
-   - It includes a web inspector (http://localhost:4040) where you can see and replay every incoming webhook request, which is very handy for debugging
+
+- It creates a secure public HTTPS tunnel to your local machine, so no server deployment, port forwarding or firewall changes are needed
+- ElevenLabs requires a publicly reachable HTTPS Callback URL, and ngrok provides one in seconds
+- It includes a web inspector (http://localhost:4040) where you can see and replay every incoming webhook request, which is very handy for debugging
 
 **Setup:**
 
@@ -539,6 +600,7 @@ The app listens on port `8080` and exposes:
 ```bash
 brew install ngrok
 ```
+   On other systems, follow the installation instructions on the [ngrok download page](https://ngrok.com/download).
 3) Register your authtoken (one time only):
 ```bash
 ngrok config add-authtoken <YOUR_NGROK_AUTHTOKEN>
@@ -707,6 +769,56 @@ Data collection results: {
     },
     "rationale" : "The agent states, \"The minimum amount we can accept for this promise is twenty percent of the total, which is two hundred and fifty euros,\" and the user agrees to pay."
   }
+}
 ```
 
 You can also inspect the incoming request in the ngrok inspector at http://localhost:4040.
+
+### 7.4 How the webhook is received and verified
+
+The post-call webhook is handled by `ElevenLabsWebhookController` (`POST /webhook`). It does three things:
+
+1. **Reads the raw request body.** The signature is calculated from the exact bytes ElevenLabs sent, so the body must be read as raw text *before* any JSON parsing. If it was first parsed into an object and serialized again, the signature would not match.
+2. **Verifies the signature.** ElevenLabs sends the `ElevenLabs-Signature` header in the form `t=<timestamp>,v0=<hash>`. The expected hash is an HMAC-SHA256 of `<timestamp>.<raw body>` computed with your webhook secret:
+
+   ```java
+   String signedPayload = timestamp + "." + rawBody;
+
+   Mac hmac = Mac.getInstance("HmacSHA256");
+   hmac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+   String expected = HexFormat.of().formatHex(hmac.doFinal(signedPayload.getBytes(StandardCharsets.UTF_8)));
+
+   return MessageDigest.isEqual(
+           expected.getBytes(StandardCharsets.UTF_8),
+           receivedSignature.getBytes(StandardCharsets.UTF_8));
+   ```
+
+   If the header is missing or the signature does not match, the endpoint returns HTTP 401 and ignores the request. `MessageDigest.isEqual` compares the values in constant time.
+
+3. **Processes the event.** For the `post_call_transcription` event the controller reads `data.analysis.data_collection_results` and prints it, which is the output you saw in section 7.3. This is the place where a real application would store the results, update the customer's account or schedule another call. After processing, the endpoint returns HTTP 200.
+
+The demo does not check how old the `timestamp` is. In production, also reject requests with an old timestamp to prevent replay of captured webhooks.
+
+---
+
+## 8. Summary
+
+In this guide we built a complete outbound AI calling flow:
+
+1. **Twilio** provides the phone number and telephony infrastructure.
+2. **ElevenLabs** runs the AI voice agent and the conversation itself, connected to Twilio through its native integration.
+3. **Spring Boot** starts the call (`POST /calls`) by calling the ElevenLabs REST API and passes customer-specific data to the agent as dynamic variables.
+4. After the call, ElevenLabs sends a **post-call webhook** to the Spring Boot `/webhook` endpoint. The application verifies its signature and reads the structured results (data collection), such as the customer's `promise_to_pay` and `promise_to_pay_date`.
+
+We verified each step separately: first the agent in ElevenLabs, then the REST API call with `curl`, then the Spring Boot integration, and finally the webhook through ngrok.
+
+### What to do before going to production
+
+- **Verify the webhook signature** (HMAC) on every request and reject anything that fails the check. The demo implements this manually, as described in section 7.4; you can also reject requests with an old timestamp.
+- **Make processing idempotent.** The same event can be delivered more than once, so identify the conversation by `conversation_id` and do not process it twice.
+- **Persist the results** (e.g. update the customer's account or schedule another call) and return HTTP 200 only after successful processing.
+- **Store only what you need.** Avoid keeping full audio recordings and transcripts unless they are really required, and consider the privacy rules that apply to recorded conversations.
+- **Keep secrets out of the repository.** Use environment variables or a secrets manager for the API key and webhook secret, and replace ngrok with a stable public HTTPS endpoint.
+- **Handle failures.** Check the API response and HTTP errors when initiating a call, and use the `call_initiation_failure` event to detect calls that did not start.
+
+For details see [ElevenLabs – Post-call Webhooks](https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks).
