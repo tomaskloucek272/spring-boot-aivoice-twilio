@@ -388,10 +388,13 @@ See [ElevenLabs Outbound Call API Reference](https://elevenlabs.io/docs/api-refe
 
 ## 5. Spring Integration – Initiating the Call
 
-This repo contains OutboundCallController which triggers call to ElevenLabs AI Agent invoking requested phone number.
-In order to run it:
+In the previous sections we triggered an outbound call manually by calling the ElevenLabs REST API directly. Now we integrate that same REST API call into a Spring Boot application, so a call can be started from your own code instead of by hand.
 
-1) First set the application.yaml in order to use your agent and bought phone number:
+This repository contains `OutboundCallController`, which exposes a `POST /calls` endpoint. When it is invoked, the application calls the ElevenLabs outbound call API (the same request you tried earlier) and makes the AI agent call the requested phone number.
+
+To run it:
+
+1) Set `application.yaml` so the application uses your API key, your agent and your purchased phone number (the same identifiers you used in the REST API request):
 
 ```
 elevenlabs:
@@ -407,7 +410,7 @@ mvn clean install
 java -jar target/demo-0.0.1-SNAPSHOT.jar
 ```
 
-3) Now initiate the call:
+3) Initiate the call by sending a request to your application. It forwards the values to ElevenLabs, just like the REST API request from section 3:
 ```
 curl -X POST http://localhost:8080/calls \
      -H "Content-Type: application/json" \
@@ -424,7 +427,7 @@ curl -X POST http://localhost:8080/calls \
 {"success":true,"message":"Success","conversation_id":"conv_9601m96nxmfce37a8tdgpjzhfksa","callSid":"CAf21b4477ad5638ef8601fd2885b25f55"}
 ```
 
-if you configured everything correctly using previously mentioned steps then real call should happen.
+If everything was configured correctly in the previous steps, the phone will ring and the AI agent will start the conversation.
 
 ---
 
