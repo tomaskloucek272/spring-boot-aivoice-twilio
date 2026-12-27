@@ -811,14 +811,3 @@ In this guide we built a complete outbound AI calling flow:
 4. After the call, ElevenLabs sends a **post-call webhook** to the Spring Boot `/webhook` endpoint. The application verifies its signature and reads the structured results (data collection), such as the customer's `promise_to_pay` and `promise_to_pay_date`.
 
 We verified each step separately: first the agent in ElevenLabs, then the REST API call with `curl`, then the Spring Boot integration, and finally the webhook through ngrok.
-
-### What to do before going to production
-
-- **Verify the webhook signature** (HMAC) on every request and reject anything that fails the check. The demo implements this manually, as described in section 7.4; you can also reject requests with an old timestamp.
-- **Make processing idempotent.** The same event can be delivered more than once, so identify the conversation by `conversation_id` and do not process it twice.
-- **Persist the results** (e.g. update the customer's account or schedule another call) and return HTTP 200 only after successful processing.
-- **Store only what you need.** Avoid keeping full audio recordings and transcripts unless they are really required, and consider the privacy rules that apply to recorded conversations.
-- **Keep secrets out of the repository.** Use environment variables or a secrets manager for the API key and webhook secret, and replace ngrok with a stable public HTTPS endpoint.
-- **Handle failures.** Check the API response and HTTP errors when initiating a call, and use the `call_initiation_failure` event to detect calls that did not start.
-
-For details see [ElevenLabs – Post-call Webhooks](https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks).
