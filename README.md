@@ -588,7 +588,7 @@ With the app and ngrok both running, initiate the call:
 curl -X POST http://localhost:8080/calls \
      -H "Content-Type: application/json" \
      -d '{
-       "toNumber": "<target phone_number>",
+       "toNumber": "<some phone number>",
        "language": "en",
        "dynamicVariables": {
          "full_name": "John Doe",
@@ -596,13 +596,152 @@ curl -X POST http://localhost:8080/calls \
          "total_outstanding": "1250 EUR"
        }
      }'
+{"success":true,"message":"Success","conversation_id":"conv_2301maw9fxrqfx3a1byhg2828vfv","callSid":"CAe478d8f5c8e2d3bc7e74072b38a2b4c6"}% 
 ```
 
-Answer the call and talk to the agent. After the call ends, ElevenLabs sends a `post_call_transcription` event to your `/webhook` endpoint. In the application log you should see:
+Answer the call and talk to the agent. After the call ends, ElevenLabs sends a `post_call_transcription` event to your `/webhook` endpoint. If
+you configured everything correctly you should see for example:
+(notice the **promise_to_pay** and **promise_to_pay_date** variables, during the call with AI Agent I committed to pay 250 euro within one week => eleven labs correctly sent it in the analysis)
 
 ```
 Event type: post_call_transcription
-Data collection results: { ... }
+Data collection results: {
+  "customer_full_name" : {
+    "data_collection_id" : "customer_full_name",
+    "name" : "customer_full_name",
+    "value" : "John Doe",
+    "json_schema" : {
+      "type" : "string",
+      "description" : "The full name of the customer.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The agent asks, \"Am I speaking with John Doe from Prague?\" and the user confirms with \"Yes.\""
+  },
+  "customer_dob" : {
+    "data_collection_id" : "customer_dob",
+    "name" : "customer_dob",
+    "value" : null,
+    "json_schema" : {
+      "type" : "string",
+      "description" : "The date of birth of the customer (e.g., MM/DD/YYYY).",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The conversation transcript does not contain any information about the customer's date of birth."
+  },
+  "identity_verification_successful" : {
+    "data_collection_id" : "identity_verification_successful",
+    "name" : "identity_verification_successful",
+    "value" : true,
+    "json_schema" : {
+      "type" : "boolean",
+      "description" : "Whether the customer's identity was successfully verified.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The agent explicitly states, \"Thank you for confirming your identity,\" after the user confirms their name."
+  },
+  "outstanding_balance_confirmed" : {
+    "data_collection_id" : "outstanding_balance_confirmed",
+    "name" : "outstanding_balance_confirmed",
+    "value" : "one thousand two hundred and fifty euros",
+    "json_schema" : {
+      "type" : "string",
+      "description" : "The outstanding balance confirmed by the customer.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The agent states, \"outstanding debt of one thousand two hundred and fifty euros,\" and the user proceeds with the conversation without disputing it."
+  },
+  "preferred_communication_method" : {
+    "data_collection_id" : "preferred_communication_method",
+    "name" : "preferred_communication_method",
+    "value" : null,
+    "json_schema" : {
+      "type" : "string",
+      "description" : "The customer's preferred method of communication for future correspondence.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The conversation transcript does not contain any discussion or mention of the customer's preferred communication method."
+  },
+  "payment_arrangement_discussed" : {
+    "data_collection_id" : "payment_arrangement_discussed",
+    "name" : "payment_arrangement_discussed",
+    "value" : true,
+    "json_schema" : {
+      "type" : "boolean",
+      "description" : "Whether payment arrangements were discussed or a payment was made.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The agent discusses setting up a \"promise to pay\" and the user agrees to pay a specific amount within a timeframe."
+  },
+  "aitem_7101m7xmma2vf49v836y70rxhzt8" : {
+    "data_collection_id" : "aitem_7101m7xmma2vf49v836y70rxhzt8",
+    "name" : "promise_to_pay_date",
+    "value" : "January third, two thousand and twenty-seven",
+    "json_schema" : {
+      "type" : "string",
+      "description" : "After client will commit himself to pay please get the payment date and assign it into this variable. if he will refuse then assign null here.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The user states \"Within one week,\" and the agent confirms this as \"by January third, two thousand and twenty-seven.\""
+  },
+  "aitem_5801m7xmhnsnekttc8ygd42q6qqg" : {
+    "data_collection_id" : "aitem_5801m7xmhnsnekttc8ygd42q6qqg",
+    "name" : "promise_to_pay",
+    "value" : 250,
+    "json_schema" : {
+      "type" : "integer",
+      "description" : "Please check the answer of the client on promise to pay...what is the amount he is about to commit himself to pay. After that please assign it into this value. If he will refuse to pay then set null here.",
+      "enum" : null,
+      "is_system_provided" : false,
+      "dynamic_variable" : "",
+      "allowed_values" : null,
+      "allowed_values_dynamic_variable" : "",
+      "constant_value" : "",
+      "is_omitted" : false
+    },
+    "rationale" : "The agent states, \"The minimum amount we can accept for this promise is twenty percent of the total, which is two hundred and fifty euros,\" and the user agrees to pay."
+  }
 ```
 
 You can also inspect the incoming request in the ngrok inspector at http://localhost:4040.
