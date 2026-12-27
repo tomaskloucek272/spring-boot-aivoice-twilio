@@ -19,6 +19,23 @@ Spring Boot does not handle audio streaming or the actual voice conversation. El
 
 ---
 
+## Table of Contents
+
+1. [Purchasing a Twilio Phone Number](#1-purchasing-a-twilio-phone-number)
+2. [Creating an AI Voice Agent in ElevenLabs](#2-creating-an-ai-voice-agent-in-elevenlabs)
+3. [Triggering an Outbound Call Using the ElevenLabs REST API](#3-triggering-an-outbound-call-using-the-elevenlabs-rest-api)
+4. [Handling the API Response](#4-handling-the-api-response)
+5. [Spring Integration – Initiating the Call](#5-spring-integration--initiating-the-call)
+6. [Configuring Post-call Results in ElevenLabs](#6-configuring-post-call-results-in-elevenlabs)
+   - [6.1 Configuring the post-call webhook in ElevenLabs](#61-configuring-the-post-call-webhook-in-elevenlabs)
+   - [6.2 Configuring Data Collection in ElevenLabs](#62-configuring-data-collection-in-elevenlabs)
+7. [Exposing the Callback Endpoint to the Internet](#7-exposing-the-callback-endpoint-to-the-internet)
+   - [7.1 Configure and run the application](#71-configure-and-run-the-application)
+   - [7.2 Set up ngrok](#72-set-up-ngrok)
+   - [7.3 Start the call](#73-start-the-call)
+
+---
+
 ## 1. Purchasing a Twilio Phone Number
 
 Before creating your ElevenLabs AI Voice Agent, you need a Twilio account and a phone number for outbound calls.
@@ -431,7 +448,7 @@ If everything was configured correctly in the previous steps, the phone will rin
 
 ---
 
-## 6. Spring Integration – Processing the Call Outcome
+## 6. Configuring Post-call Results in ElevenLabs
 
 This section covers the ElevenLabs configuration needed to receive call results in your application.
 
