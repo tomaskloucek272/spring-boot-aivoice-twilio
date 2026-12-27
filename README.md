@@ -490,8 +490,8 @@ To receive call results (the "backcall"), configure things in this order: first 
    - Enter a **name** for the webhook
    - Enter the **Callback URL** (the public HTTPS URL of your Spring Boot endpoint, e.g. an ngrok URL during development)
    - Choose the **authentication** method (usually HMAC) and keep the generated secret for signature verification in your application
-   - In the end you will be asked to try to SEND Event to your callback 
-   
+   - In the end you will be asked to try to SEND Event to your callback
+   <img width="572" height="676" alt="image" src="https://github.com/user-attachments/assets/34459a13-0660-4316-bca7-a8b9a361d51b" />
 
 2) Assign the webhook to the agent. You can do it in one of two ways:
    - **For all agents at once:** open https://elevenlabs.io/app/agents/settings and select the webhook in the **Post-Call Webhook** section
