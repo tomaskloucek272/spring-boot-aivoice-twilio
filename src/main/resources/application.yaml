@@ -4,4 +4,4 @@ elevenlabs:
   agent-id: agent_6901m725056xe2eabcxnvaq4dc88
   agent-phone-number-id: phnum_0501m728va9wenkshjz8cy35fcf6
   webhook:
-    secret: wsec_70102b709f7b3ad3ec114e34117581d30271d384063b419e3c57b628cd8a5131
+    secret: wsec_a1e6a0947b64f878a998ac4a4943316ae7d63e60cb4a69a56c8ea4428b69d6dc

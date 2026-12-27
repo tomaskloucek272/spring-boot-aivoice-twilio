@@ -436,7 +436,7 @@ See [ElevenLabs – Post-call Webhooks](https://elevenlabs.io/docs/eleven-agents
 
 ---
 
-## Spring integration to ElevenLabs - initiating the call
+## 6. Spring Integration – Initiating the Call
 
 This repo contains OutboundCallController which triggers call to ElevenLabs AI Agent invoking requested phone number.
 In order to run it:
@@ -476,9 +476,13 @@ curl -X POST http://localhost:8080/calls \
 
 if you configured everything correctly using previously mentioned steps then real call should happen.
 
-## Spring integration to ElevenLabs - processing the call outcome
+---
 
-### Configuring the post-call webhook in ElevenLabs
+## 7. Spring Integration – Processing the Call Outcome
+
+This section covers the ElevenLabs configuration needed to receive call results in your application.
+
+### 7.1 Configuring the post-call webhook in ElevenLabs
 
 To receive call results (the "backcall"), configure things in this order: first create the webhook, then assign it to the agent.
 
@@ -486,13 +490,15 @@ To receive call results (the "backcall"), configure things in this order: first 
    - Enter a **name** for the webhook
    - Enter the **Callback URL** (the public HTTPS URL of your Spring Boot endpoint, e.g. an ngrok URL during development)
    - Choose the **authentication** method (usually HMAC) and keep the generated secret for signature verification in your application
+   - In the end you will be asked to try to SEND Event to your callback 
+   
 
 2) Assign the webhook to the agent. You can do it in one of two ways:
    - **For all agents at once:** open https://elevenlabs.io/app/agents/settings and select the webhook in the **Post-Call Webhook** section
    - **For a single agent:** open the agent → **Settings** → **Post-call webhooks** and select the webhook from the dropdown
 
 
-### Configuring Data Collection in ElevenLabs
+### 7.2 Configuring Data Collection in ElevenLabs
 
 Data Collection lets the agent extract structured values from the conversation transcript (e.g. an email or an order ID), so you can process them in your application as variables.
 
@@ -509,11 +515,13 @@ The results then appear:
    - in the post-call webhook payload under `analysis.data_collection_results`, which is what your Spring Boot application receives
 
 
-## Exposing the Callback Endpoint to the Internet
+---
+
+## 8. Exposing the Callback Endpoint to the Internet
 
 ElevenLabs needs to reach your application over public HTTPS to deliver the post-call webhook. Your Spring Boot app runs on `localhost:8080`, which is not reachable from the internet, so we use ngrok during development.
 
-### 1) Configure and run the application
+### 8.1 Configure and run the application
 
 Add the webhook secret (shown when you created the webhook in ElevenLabs) to `application.yaml`:
 
@@ -538,7 +546,7 @@ The app listens on port `8080` and exposes:
    - `POST /calls` – initiates an outbound call
    - `POST /webhook` – receives post-call results from ElevenLabs (the signature is verified using the secret above)
 
-### 2) Set up ngrok
+### 8.2 Set up ngrok
 
 **Why use ngrok?**
    - It creates a secure public HTTPS tunnel to your local machine, so no server deployment, port forwarding or firewall changes are needed
@@ -571,7 +579,7 @@ https://a1b2-12-34-56-78.ngrok-free.app/webhook
 
 Note: with the free plan the URL changes every time you restart ngrok, so you then need to update the Callback URL in ElevenLabs.
 
-### 3) Start the call
+### 8.3 Start the call
 
 With the app and ngrok both running, initiate the call:
 
