@@ -478,5 +478,122 @@ if you configured everything correctly using previously mentioned steps then rea
 
 ## Spring integration to ElevenLabs - processing the call outcome
 
+### Configuring the post-call webhook in ElevenLabs
+
+To receive call results (the "backcall"), configure things in this order: first create the webhook, then assign it to the agent.
+
+1) Create the webhook at https://elevenlabs.io/app/developers/webhooks
+   - Enter a **name** for the webhook
+   - Enter the **Callback URL** (the public HTTPS URL of your Spring Boot endpoint, e.g. an ngrok URL during development)
+   - Choose the **authentication** method (usually HMAC) and keep the generated secret for signature verification in your application
+
+2) Assign the webhook to the agent. You can do it in one of two ways:
+   - **For all agents at once:** open https://elevenlabs.io/app/agents/settings and select the webhook in the **Post-Call Webhook** section
+   - **For a single agent:** open the agent → **Settings** → **Post-call webhooks** and select the webhook from the dropdown
 
 
+### Configuring Data Collection in ElevenLabs
+
+Data Collection lets the agent extract structured values from the conversation transcript (e.g. an email or an order ID), so you can process them in your application as variables.
+
+1) Open your agent at https://elevenlabs.io/app/agents
+2) Go to the **Analysis** tab
+3) In the **Data collection** section, click **Add data collection**
+4) For each item configure:
+   - **Name** – the field name, e.g. `email`, `order_id`
+   - **Data type** – `string`, `boolean`, `integer` or `number`
+   - **Description** – a precise description of what the LLM should extract from the transcript
+
+The results then appear:
+   - in the conversation history in ElevenLabs
+   - in the post-call webhook payload under `analysis.data_collection_results`, which is what your Spring Boot application receives
+
+
+## Exposing the Callback Endpoint to the Internet
+
+ElevenLabs needs to reach your application over public HTTPS to deliver the post-call webhook. Your Spring Boot app runs on `localhost:8080`, which is not reachable from the internet, so we use ngrok during development.
+
+### 1) Configure and run the application
+
+Add the webhook secret (shown when you created the webhook in ElevenLabs) to `application.yaml`:
+
+```
+elevenlabs:
+  api-key: <Your API_KEY>
+  base-url: https://api.elevenlabs.io
+  agent-id: <Your AGENT_ID>
+  agent-phone-number-id: <Your phone number id>
+  webhook:
+    secret: <Your webhook HMAC secret>
+```
+
+Then build and start the app:
+
+```
+mvn clean install
+java -jar target/demo-0.0.1-SNAPSHOT.jar
+```
+
+The app listens on port `8080` and exposes:
+   - `POST /calls` – initiates an outbound call
+   - `POST /webhook` – receives post-call results from ElevenLabs (the signature is verified using the secret above)
+
+### 2) Set up ngrok
+
+**Why use ngrok?**
+   - It creates a secure public HTTPS tunnel to your local machine, so no server deployment, port forwarding or firewall changes are needed
+   - ElevenLabs requires a publicly reachable HTTPS Callback URL, and ngrok provides one in seconds
+   - It includes a web inspector (http://localhost:4040) where you can see and replay every incoming webhook request, which is very handy for debugging
+
+**Setup:**
+
+1) Create a free account at https://ngrok.com and copy your authtoken from https://dashboard.ngrok.com/get-started/your-authtoken
+2) Install ngrok (macOS):
+```
+brew install ngrok
+```
+3) Register your authtoken (one time only):
+```
+ngrok config add-authtoken <YOUR_NGROK_AUTHTOKEN>
+```
+4) Start the tunnel to your Spring Boot app:
+```
+ngrok http 8080
+```
+5) Copy the HTTPS forwarding URL from the output, e.g.:
+```
+Forwarding   https://a1b2-12-34-56-78.ngrok-free.app -> http://localhost:8080
+```
+6) Set the webhook **Callback URL** in ElevenLabs (https://elevenlabs.io/app/developers/webhooks) to:
+```
+https://a1b2-12-34-56-78.ngrok-free.app/webhook
+```
+
+Note: with the free plan the URL changes every time you restart ngrok, so you then need to update the Callback URL in ElevenLabs.
+
+### 3) Start the call
+
+With the app and ngrok both running, initiate the call:
+
+```
+curl -X POST http://localhost:8080/calls \
+     -H "Content-Type: application/json" \
+     -d '{
+       "toNumber": "<target phone_number>",
+       "language": "en",
+       "dynamicVariables": {
+         "full_name": "John Doe",
+         "city": "Prague",
+         "total_outstanding": "1250 EUR"
+       }
+     }'
+```
+
+Answer the call and talk to the agent. After the call ends, ElevenLabs sends a `post_call_transcription` event to your `/webhook` endpoint. In the application log you should see:
+
+```
+Event type: post_call_transcription
+Data collection results: { ... }
+```
+
+You can also inspect the incoming request in the ngrok inspector at http://localhost:4040.
