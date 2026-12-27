@@ -1,7 +1,7 @@
 elevenlabs:
-  api-key: sk_253c1fff690a0fedd7bc0cbfa2093c476b4be7e9164c4833
+  api-key: <Your API_KEY>
   base-url: https://api.elevenlabs.io
-  agent-id: agent_6901m725056xe2eabcxnvaq4dc88
-  agent-phone-number-id: phnum_0501m728va9wenkshjz8cy35fcf6
+  agent-id: <Your AGENT_ID>
+  agent-phone-number-id: <Your phone number id>
   webhook:
-    secret: wsec_a1e6a0947b64f878a998ac4a4943316ae7d63e60cb4a69a56c8ea4428b69d6dc
+    secret: <Your webhook HMAC secret>
